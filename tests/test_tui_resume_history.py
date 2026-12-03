@@ -112,7 +112,7 @@ def test_resume_hydrates_saved_agent_errors(tmp_path: Path) -> None:
         json.dumps(
             {
                 "statuses": {"root": "failed"},
-                "names": {"root": "Strix"},
+                "names": {"root": "STREX"},
                 "parent_of": {"root": None},
                 "errors": {"root": "provider rejected request"},
             }
@@ -292,7 +292,7 @@ def test_user_instruction_opens_the_transcript_when_the_root_agent_appears(
     view.set_user_instruction("find IDOR in the checkout flow")
     assert _user_messages(view) == []
 
-    view.upsert_agent("ab12", name="Strix", parent_id=None, status="running")
+    view.upsert_agent("ab12", name="STREX", parent_id=None, status="running")
     assert view.flush_user_instruction() is True
     assert _user_messages(view) == ["find IDOR in the checkout flow"]
 
@@ -308,7 +308,7 @@ def test_blank_user_instruction_adds_nothing() -> None:
 
     view.set_user_instruction("   ")
     view.set_user_instruction(None)
-    view.upsert_agent("ab12", name="Strix", parent_id=None, status="running")
+    view.upsert_agent("ab12", name="STREX", parent_id=None, status="running")
 
     assert _user_messages(view) == []
 

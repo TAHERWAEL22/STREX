@@ -1,4 +1,4 @@
-"""SDK run hooks used by Strix orchestration."""
+"""SDK run hooks used by STREX orchestration."""
 
 from __future__ import annotations
 

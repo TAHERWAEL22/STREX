@@ -82,7 +82,7 @@ def test_missing_model_reports_not_found(tmp_path: Path) -> None:
 def test_saved_model_round_trips(tmp_path: Path) -> None:
     repo = _make_repo(tmp_path)
 
-    assert _save_impl(str(repo), _MODEL, "Strix")["success"] is True
+    assert _save_impl(str(repo), _MODEL, "STREX")["success"] is True
     result = _get_impl(str(repo))
 
     assert result["found"] is True

@@ -1,4 +1,4 @@
-"""Stable, privacy-safe identity for this Strix CLI installation."""
+"""Stable, privacy-safe identity for this STREX CLI installation."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from uuid import uuid4
 from strix.utils.secret_files import write_secret_text
 
 
-IDENTITY_PATH = Path.home() / ".strix" / "cli-identity.json"
+IDENTITY_PATH = Path.home() / ".strex" / "cli-identity.json"
 
 
 def _default_device_name(instance_id: str) -> str:

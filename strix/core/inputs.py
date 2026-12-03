@@ -1,4 +1,4 @@
-"""Pure input builders for Strix scan runs."""
+"""Pure input builders for STREX scan runs."""
 
 from __future__ import annotations
 

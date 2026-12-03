@@ -21,7 +21,6 @@ from strix.interface.scan_setup import (
     build_targets_info,
     preflight_model_connection,
     prepare_run,
-    telemetry_start,
 )
 from strix.interface.tui.backend import TuiBackendServer, TuiController
 from strix.interface.tui.backend.live_view import TuiLiveView
@@ -202,7 +201,6 @@ class GoTuiRuntime:
         except Exception as exc:
             report_error("scan_preparation_failed", exc)
             raise
-        telemetry_start(candidate)
 
         vars(self.args).update(vars(candidate))
         self.init_run_state()
@@ -213,7 +211,7 @@ class GoTuiRuntime:
             self.scan_task = asyncio.create_task(self._run_scan())
 
     async def _run_scan(self) -> None:
-        image = str(load_settings().runtime.image or "strix-sandbox:latest")
+        image = str(load_settings().runtime.image or "strex-sandbox:latest")
         try:
             await run_strix_scan(
                 scan_config=self.scan_config,
@@ -390,7 +388,7 @@ class GoTuiRuntime:
         if packaged.is_file():
             return [str(packaged)]
         raise RuntimeError(
-            "Bubble Tea TUI binary not found. Reinstall Strix from an official platform wheel."
+            "Bubble Tea TUI binary not found. Reinstall STREX from an official platform wheel."
         )
 
     @staticmethod
@@ -420,7 +418,7 @@ class GoTuiRuntime:
             if not self.controller.setup_mode:
                 self.init_run_state()
             env = child_environment()
-            env["STRIX_VERSION"] = package_version()
+            env["STREX_VERSION"] = package_version()
             command = self.binary_command()
             cwd = str(tui_source_dir()) if command[:2] == ["go", "run"] else None
             if cwd is not None:

@@ -1,7 +1,7 @@
-"""`strix auth` — ChatGPT subscription sign-in (login / status / logout).
+"""`strex auth` — ChatGPT subscription sign-in (login / status / logout).
 
-Signing in only stores OAuth tokens (``~/.strix/subscription-auth.json``); model
-selection stays with ``STRIX_LLM``. A ``chatgpt/<model>`` STRIX_LLM runs on the
+Signing in only stores OAuth tokens (``~/.strex/subscription-auth.json``); model
+selection stays with ``STREX_LLM``. A ``chatgpt/<model>`` STREX_LLM runs on the
 subscription.
 """
 
@@ -38,13 +38,13 @@ _CALLBACK_TIMEOUT_S = 300
 LOGIN_PROVIDER = "chatgpt"
 _ACCEPTED_PROVIDERS = frozenset({LOGIN_PROVIDER, codex.PROVIDER})
 
-_USAGE = "Usage:\n  strix auth login chatgpt [--manual]\n  strix auth status\n  strix auth logout"
+_USAGE = "Usage:\n  strex auth login chatgpt [--manual]\n  strex auth status\n  strex auth logout"
 
 
 def run_auth(argv: list[str]) -> int:
-    """Entry point for ``strix auth …``. Returns a process exit code."""
+    """Entry point for ``strex auth …``. Returns a process exit code."""
     console = Console()
-    # Bare `strix auth` (no subcommand) defaults to login.
+    # Bare `strex auth` (no subcommand) defaults to login.
     subcommand = argv[0] if argv else "login"
     rest = argv[1:]
 
@@ -67,7 +67,7 @@ def run_auth(argv: list[str]) -> int:
 
 
 def _login(console: Console, argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(prog="strix auth login", add_help=True)
+    parser = argparse.ArgumentParser(prog="strex auth login", add_help=True)
     parser.add_argument(
         "provider",
         nargs="?",
@@ -245,16 +245,16 @@ def _first(query: dict[str, list[str]], key: str) -> str | None:
 def _status(console: Console) -> int:
     record = codex.read_record()
     if record is None:
-        console.print("[yellow]Not signed in.[/] Run [cyan]strix auth login chatgpt[/] to sign in.")
+        console.print("[yellow]Not signed in.[/] Run [cyan]strex auth login chatgpt[/] to sign in.")
         return 1
     settings = load_settings()
     console.print("[green]Signed in[/] with a ChatGPT subscription.")
     console.print(f"  Account: [bold]{record.get('account_id')}[/]")
     if codex.subscription_model(settings.llm.model):
-        console.print(f"  Runs use the subscription (STRIX_LLM=[bold]{settings.llm.model}[/]).")
+        console.print(f"  Runs use the subscription (STREX_LLM=[bold]{settings.llm.model}[/]).")
     else:
         console.print(
-            "  [yellow]Note:[/] set [cyan]STRIX_LLM[/] to e.g. [cyan]chatgpt/gpt-5.4[/] "
+            "  [yellow]Note:[/] set [cyan]STREX_LLM[/] to e.g. [cyan]chatgpt/gpt-5.4[/] "
             "to run on the subscription."
         )
     return 0
@@ -289,7 +289,7 @@ def _print_success(console: Console) -> None:
     text.append("Signed in with your ChatGPT subscription", style="bold #22c55e")
     text.append("\n\n", style="white")
     text.append("Set ", style="white")
-    text.append("STRIX_LLM", style="bold white")
+    text.append("STREX_LLM", style="bold white")
     text.append(" to a ", style="white")
     text.append("chatgpt/", style="bold cyan")
     text.append(" model (e.g. ", style="white")
@@ -297,7 +297,7 @@ def _print_success(console: Console) -> None:
     text.append(") — runs are billed to your ChatGPT plan.", style="white")
     text.append("\n\n", style="white")
     text.append("Run a scan as usual, e.g. ", style="white")
-    text.append("strix --target https://example.com", style="bold cyan")
+    text.append("strex --target https://example.com", style="bold cyan")
     console.print()
     console.print(
         Panel(
@@ -315,11 +315,11 @@ _LOGO_PATH = Path(__file__).resolve().parent.parent / "viewer" / "static" / "log
 
 
 def _logo_img_tag() -> str:
-    """Return an ``<img>`` for the Strix logo as an inline data URI, or "".
+    """Return an ``<img>`` for the STREX logo as an inline data URI, or "".
 
     The callback page is served offline by the local OAuth server, so the logo
     is embedded rather than linked. Missing/unreadable file degrades to just the
-    "Strix" wordmark.
+    "STREX" wordmark.
     """
     try:
         data = _LOGO_PATH.read_bytes()
@@ -336,7 +336,7 @@ def _render_callback_html() -> str:
 _CALLBACK_HTML = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Strix — signed in</title>
+<title>STREX — signed in</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -390,27 +390,20 @@ _CALLBACK_HTML = """<!doctype html>
   .close { margin: 24px 0 0; color: #5a5a5a; font-size: .78rem; text-align: center; }
 </style></head>
 <body>
-  <a class="topbar" href="https://strix.ai" target="_blank" rel="noopener"
-     aria-label="Strix — strix.ai">
+  <a class="topbar" href="#"
+     aria-label="STREX">
     <!--LOGO-->
-    <span>Strix</span>
+    <span>STREX</span>
   </a>
-  <div class="brand">Strix</div>
+  <div class="brand">STREX</div>
   <h1>You're signed in</h1>
   <main class="card">
     <div class="badge">✓</div>
-    <p class="msg">Strix is connected to your ChatGPT subscription. Head back to your
+    <p class="msg">STREX is connected to your ChatGPT subscription. Head back to your
       terminal — your security test runs there.</p>
     <div class="rule"></div>
     <p class="tagline">Autonomous AI hackers that <b>find and fix</b> your app's
       vulnerabilities.</p>
-    <nav class="links">
-      <a href="https://strix.ai" target="_blank" rel="noopener">strix.ai</a>
-      <span class="dot">·</span>
-      <a href="https://docs.strix.ai" target="_blank" rel="noopener">docs</a>
-      <span class="dot">·</span>
-      <a href="https://discord.gg/strix-ai" target="_blank" rel="noopener">community</a>
-    </nav>
   </main>
   <p class="close">You can close this tab.</p>
 </body></html>"""

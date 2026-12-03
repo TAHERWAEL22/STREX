@@ -1,6 +1,6 @@
 """Tool-call id repair across provider routes, models, and streaming modes.
 
-Every model Strix resolves goes through ``StrixProvider``, which picks the
+Every model STREX resolves goes through ``StrixProvider``, which picks the
 OpenAI SDK for ``openai/...`` and LiteLLM for every other prefix, then wraps the
 result in the turn guard that repairs tool-call ids. Each route parses a
 provider's tool calls on its own code path, so a blank or missing id — or a
@@ -72,7 +72,7 @@ SCENARIOS = {
     "valid-ids": _Scenario(turns=(("call_a",), ("call_b", "call_c"))),
 }
 
-# One model per provider family Strix recommends or documents, each on the
+# One model per provider family STREX recommends or documents, each on the
 # route ``StrixProvider`` gives it: the OpenAI SDK for ``openai/``, LiteLLM's
 # OpenAI-compatible adapters for the rest, and a generic OpenAI-compatible
 # endpoint through ``litellm/openai/``.
@@ -240,7 +240,7 @@ def _serve(scenario: _Scenario) -> tuple[HTTPServer, type[_Gateway]]:
 
 @pytest.fixture(autouse=True)
 def _reset_settings(monkeypatch: pytest.MonkeyPatch) -> None:
-    for key in ("STRIX_LLM", "LLM_DISABLE_STREAMING", "LLM_MAX_TOOL_CALLS_PER_TURN"):
+    for key in ("STREX_LLM", "LLM_DISABLE_STREAMING", "LLM_MAX_TOOL_CALLS_PER_TURN"):
         monkeypatch.delenv(key, raising=False)
     monkeypatch.setattr(loader, "_cached", None)
     monkeypatch.setattr(loader, "_override", None)

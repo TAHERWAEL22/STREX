@@ -1,4 +1,4 @@
-"""Sandbox backend registry — selected via STRIX_RUNTIME_BACKEND (default: docker)."""
+"""Sandbox backend registry — selected via STREX_RUNTIME_BACKEND (default: docker)."""
 
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ async def _docker_backend(
     ``session.start()`` is what materializes the manifest into the running
     container — the SDK's ``client.create()`` only builds the inner session
     object without applying it. ``async with session:`` would call it too, but
-    Strix manages session lifetime explicitly via ``client.delete()`` so we
+    STREX manages session lifetime explicitly via ``client.delete()`` so we
     trigger ``start()`` ourselves.
     """
     from agents.sandbox.sandboxes.docker import DockerSandboxClientOptions
@@ -70,7 +70,7 @@ def get_backend(name: str) -> SandboxBackend:
     if backend is None:
         supported = ", ".join(sorted(_BACKENDS))
         raise ValueError(
-            f"Unknown STRIX_RUNTIME_BACKEND: {name!r} (supported: {supported})",
+            f"Unknown STREX_RUNTIME_BACKEND: {name!r} (supported: {supported})",
         )
     logger.debug("Selected sandbox backend: %s", name)
     return backend

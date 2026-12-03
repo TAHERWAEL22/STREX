@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/charmbracelet/x/ansi"
-	"github.com/usestrix/strix/tui/internal/protocol"
+	"github.com/TAHERWAEL22/STREX/tui/internal/protocol"
 )
 
 func mcpModel(t *testing.T) Model {

@@ -1,1 +1,1 @@
-"""Strix scan runtime core."""
+"""STREX scan runtime core."""

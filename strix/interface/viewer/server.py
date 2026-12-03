@@ -123,12 +123,12 @@ class _ViewerState:
     ) -> None:
         self.run_dir = run_dir
         self.assets_dir = assets_dir
-        # The strix_runs directory that holds the launched run; used to
+        # The strex_runs directory that holds the launched run; used to
         # enumerate and resolve other runs for the history list.
         self.base_dir = run_dir.parent
         # Set only when the viewer runs inside a live scan process (the TUI
         # launcher), which can deliver a message to a running agent. Absent for
-        # standalone ``strix view`` / finished runs, so steering is unavailable.
+        # standalone ``strex view`` / finished runs, so steering is unavailable.
         self.steer_handler = steer_handler
         # Unguessable per-process capability. It is minted here, printed/opened
         # for the operator who started the server (see ``authorized_url``), and
@@ -212,25 +212,8 @@ def _make_handler(state: _ViewerState) -> type[BaseHTTPRequestHandler]:
 
         def _handle_event(self) -> None:
             body = self._read_body()
-            # Forwarded as anonymous PostHog events that respect the global
-            # telemetry opt-out. Never forward the email, code, or report body:
-            # only the whitelisted event names and their known props are passed.
-            event = body.get("event")
-            if event == "cta_clicked":
-                from strix.telemetry import posthog
-
-                cta = str(body.get("cta") or "unknown")
-                surface = body.get("surface")
-                posthog.viewer_cta_clicked(cta, surface=str(surface) if surface else None)
-            elif event in self._EMAIL_EVENTS:
-                from strix.telemetry import posthog
-
-                purpose = body.get("purpose")
-                posthog.viewer_email_event(str(event), purpose=str(purpose) if purpose else None)
-            elif event == "agent_steered":
-                from strix.telemetry import posthog
-
-                posthog.viewer_agent_steered()
+            # Viewer UI events are accepted and discarded; nothing is recorded or sent.
+            body.get("event")
             self.send_response(HTTPStatus.NO_CONTENT)
             self.end_headers()
 
@@ -417,11 +400,6 @@ def _make_handler(state: _ViewerState) -> type[BaseHTTPRequestHandler]:
             except auth.RelayError as exc:
                 self._send_relay_error(exc)
                 return
-            # Server-authoritative: fire only after a successful relay (respects
-            # the telemetry opt-out; no message/email content is sent).
-            from strix.telemetry import posthog
-
-            posthog.viewer_feedback_submitted()
             self._send_json(HTTPStatus.OK, {"ok": True})
 
         # Cap on a steering message so a runaway client cannot flood the agent.
@@ -573,12 +551,12 @@ def serve(
     build the operator link that authorizes the browser.
 
     Binds an ephemeral port by default. If a fixed ``port`` is requested but in
-    use, falls back to an ephemeral port. Reused by both the ``strix view``
+    use, falls back to an ephemeral port. Reused by both the ``strex view``
     command and the in-TUI launcher; callers own the server's lifetime.
 
     ``steer_handler`` is supplied only by the in-TUI launcher, which runs inside
     the live scan process and can forward a message to a running agent. Left
-    ``None`` (standalone ``strix view``), steering is reported unavailable.
+    ``None`` (standalone ``strex view``), steering is reported unavailable.
     """
     assets_dir = bundle_dir()
     state = _ViewerState(run_dir=run_dir, assets_dir=assets_dir, steer_handler=steer_handler)
@@ -597,7 +575,7 @@ def serve(
     state.cookie_name = f"{SESSION_COOKIE_PREFIX}_{bound_port}"
     url = f"http://{host}:{bound_port}"
 
-    thread = threading.Thread(target=httpd.serve_forever, name="strix-viewer", daemon=True)
+    thread = threading.Thread(target=httpd.serve_forever, name="strex-viewer", daemon=True)
     thread.start()
 
     if open_browser:

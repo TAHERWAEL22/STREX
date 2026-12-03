@@ -1,6 +1,6 @@
-"""SARIF 2.1.0 output for Strix vulnerability reports.
+"""SARIF 2.1.0 output for STREX vulnerability reports.
 
-Builds a GitHub code-scanning compatible SARIF document from Strix findings
+Builds a GitHub code-scanning compatible SARIF document from STREX findings
 so CI pipelines can upload findings via ``github/codeql-action/upload-sarif``,
 ingest into ASPM platforms, or normalise across scanners.
 
@@ -16,11 +16,11 @@ Integration:
 Design notes:
   * Rules are keyed on CWE (``id = CWE-NNN``), falling back to CVE, then
     to finding-id, then to a title slug. CWE values are normalised from
-    Strix output variants (``CWE-306``, ``cwe: 306``, ``306``) to the
+    STREX output variants (``CWE-306``, ``cwe: 306``, ``306``) to the
     canonical ``CWE-NNN`` form so dedup works across runs.
-  * SARIF only has three levels (error / warning / note). Strix's five
+  * SARIF only has three levels (error / warning / note). STREX's five
     severities collapse into them. The raw severity label and CVSS score
-    survive in ``result.properties.strix`` for downstream tools that can
+    survive in ``result.properties.strex`` for downstream tools that can
     distinguish CRITICAL vs HIGH.
   * GitHub code-scanning uses ``rule.properties['security-severity']``
     (a 0.0-10.0 string) to rank alerts. We populate it from CVSS when
@@ -62,8 +62,8 @@ logger = logging.getLogger(__name__)
 
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
 SARIF_VERSION = "2.1.0"
-TOOL_NAME = "Strix"
-TOOL_INFORMATION_URI = "https://strix.ai"
+TOOL_NAME = "STREX"
+TOOL_INFORMATION_URI = "https://github.com/TAHERWAEL22/STREX"
 
 # Synthetic anchor for findings that have no safe code location. SARIF
 # requires every result to carry at least one location, and GitHub
@@ -76,7 +76,7 @@ TOOL_INFORMATION_URI = "https://strix.ai"
 _SYNTHETIC_LOCATION_URI = "SECURITY.md"
 
 
-# SARIF only has three result levels; Strix's five severities collapse here.
+# SARIF only has three result levels; STREX's five severities collapse here.
 # Original label survives in ``result.properties.strix.severity``.
 _SEVERITY_TO_LEVEL = {
     "critical": "error",
@@ -388,7 +388,7 @@ def _apply_repository_context(run: dict[str, Any], context: dict[str, Any]) -> N
     """Attach VCS provenance to a run for code-scanning alert binding.
 
     ``automationDetails.id`` categorises the run (``strix/<owner>/<repo>``)
-    so multiple Strix runs against the same repo reconcile rather than pile
+    so multiple STREX runs against the same repo reconcile rather than pile
     up. ``versionControlProvenance`` records the exact repo + commit + branch
     the findings came from. Both are omitted when the corresponding context
     fields are absent (e.g. DAST-only scans).
@@ -427,7 +427,7 @@ def _apply_repository_context(run: dict[str, Any], context: dict[str, Any]) -> N
 
 
 def _build_rule(rule_id: str, report: dict[str, Any]) -> dict[str, Any]:
-    """Build a SARIF rule descriptor from a Strix finding."""
+    """Build a SARIF rule descriptor from a STREX finding."""
     title = _string_value(report.get("title")) or rule_id
     full_description = _string_value(report.get("description")) or title
     help_text = _help_text(report, full_description)
@@ -513,10 +513,10 @@ def _result_properties(
     *,
     is_synthetic: bool = False,
 ) -> dict[str, Any]:
-    """Strix-specific metadata for downstream consumers.
+    """STREX-specific metadata for downstream consumers.
 
     The top-level ``security-severity`` matches GitHub code-scanning's
-    expected property. Strix-specific fields are namespaced under
+    expected property. STREX-specific fields are namespaced under
     ``strix`` so generic SARIF consumers don't see them by default.
     """
     properties: dict[str, Any] = {
@@ -585,7 +585,7 @@ def _result_properties(
 def _build_fixes(report: dict[str, Any]) -> list[dict[str, Any]] | None:
     """Build SARIF ``fixes`` from a finding's code-location fix pairs.
 
-    Strix findings carry the suggested change inline on each code
+    STREX findings carry the suggested change inline on each code
     location as ``fix_before`` + ``fix_after``. We map every location
     that has both (and a safe repo-relative URI + start line) into a
     SARIF ``artifactChange``, replacing the finding's region with the
@@ -862,7 +862,7 @@ def _sarif_uri(file_path: str) -> str | None:
 def _rule_id(report: dict[str, Any]) -> str:
     """Choose a stable SARIF rule id, preferring CWE → CVE → finding-id → slug.
 
-    CWE values are normalised from Strix output variants (``CWE-306``,
+    CWE values are normalised from STREX output variants (``CWE-306``,
     ``cwe: 306``, ``306``) to the canonical ``CWE-NNN`` form. Without
     normalisation, the same weakness across runs dedups to separate rules.
     """
@@ -967,7 +967,7 @@ def _primary_fingerprint(
 
       - rule_id (already CWE-normalised by ``_rule_id``)
       - first SARIF location's URI + startLine — these come from
-        Strix's ``code_locations[].file`` and ``start_line`` which
+        STREX's ``code_locations[].file`` and ``start_line`` which
         are sourced from the actual finding evidence, not synthesized
       - HTTP method + endpoint when present (BOLA/IDOR/missing-authz
         findings carry these explicitly in the report dict)
@@ -1008,7 +1008,7 @@ def _primary_fingerprint(
             # startLine in fingerprint is debatable: line shifts in
             # surrounding code re-fingerprint. The alternative — drop
             # line — collides multiple findings per file. We include
-            # line because Strix code_locations carry the SINK line,
+            # line because STREX code_locations carry the SINK line,
             # which moves only when the vulnerable code itself moves;
             # lines surfacing from cosmetic edits in unrelated parts
             # of the file don't shift it.
@@ -1116,7 +1116,7 @@ def _help_uri_for(rule_id: str) -> str | None:
 
 
 def _sarif_level(severity: Any) -> str:
-    """Map Strix severity labels to SARIF result levels."""
+    """Map STREX severity labels to SARIF result levels."""
     normalised = (_string_value(severity) or "").lower()
     return _SEVERITY_TO_LEVEL.get(normalised, "note")
 

@@ -57,7 +57,7 @@ _EXPIRY_SKEW_S = 300
 _refresh_lock = threading.Lock()
 
 # Kept separate from cli-config.json so OAuth tokens never land in the env-var config.
-AUTH_PATH = Path.home() / ".strix" / "subscription-auth.json"
+AUTH_PATH = Path.home() / ".strex" / "subscription-auth.json"
 
 
 def _read_store() -> dict[str, Any]:
@@ -105,7 +105,7 @@ def logout() -> None:
 
 @contextlib.contextmanager
 def _refresh_guard() -> Iterator[None]:
-    """Serialize token refresh within (lock) and across (flock) Strix processes,
+    """Serialize token refresh within (lock) and across (flock) STREX processes,
     so concurrent runs can't both spend the single-use refresh token."""
     with _refresh_lock:
         try:
@@ -143,7 +143,7 @@ class CodexContentGuardrailError(Exception):
         super().__init__(
             f"'{model}' was blocked by ChatGPT's content guardrails "
             f"(flagged as a possible cybersecurity risk). "
-            f"Set STRIX_LLM to a model that isn't blocked and re-run."
+            f"Set STREX_LLM to a model that isn't blocked and re-run."
         )
 
 
@@ -327,13 +327,13 @@ def get_valid_token() -> tuple[str, str]:
     guard if near expiry."""
     record = read_record()
     if record is None:
-        raise CodexAuthError("not_authenticated", "not signed in; run: strix auth login")
+        raise CodexAuthError("not_authenticated", "not signed in; run: strex auth login")
     if not _near_expiry(record):
         return record["access"], record["account_id"]
     with _refresh_guard():
         record = read_record()
         if record is None:
-            raise CodexAuthError("not_authenticated", "not signed in; run: strix auth login")
+            raise CodexAuthError("not_authenticated", "not signed in; run: strex auth login")
         if not _near_expiry(record):
             return record["access"], record["account_id"]
         try:
@@ -395,7 +395,7 @@ SUBSCRIPTION_PREFIX = "chatgpt/"
 
 
 def subscription_model(model_name: str | None) -> str | None:
-    """The model slug behind a ``chatgpt/<model>`` STRIX_LLM, or None."""
+    """The model slug behind a ``chatgpt/<model>`` STREX_LLM, or None."""
     name = (model_name or "").strip()
     if not name.lower().startswith(SUBSCRIPTION_PREFIX):
         return None

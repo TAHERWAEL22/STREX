@@ -1,4 +1,4 @@
-"""Top-level Strix scan runner."""
+"""Top-level STREX scan runner."""
 
 from __future__ import annotations
 
@@ -238,7 +238,7 @@ async def run_strix_scan(
     coverage_tools: bool = True,
     subagent_turn_limits: Mapping[str, int] | None = None,
 ) -> RunResultBase | None:
-    """Run or resume one Strix scan against a sandbox.
+    """Run or resume one STREX scan against a sandbox.
 
     ``root_instructions_override`` adds root scan instructions to the rendered
     root prompt without replacing the system-verified scope block.
@@ -258,7 +258,7 @@ async def run_strix_scan(
     it. ``coordinator.pause_budget()`` parks a running scan the same way.
     ``mcp_connection_requests`` supplies the run's MCP connections from any
     source: when given, the engine connects those requests; when ``None`` (the
-    command-line default) it reads ``~/.strix/mcp-servers.json`` itself. Either
+    command-line default) it reads ``~/.strex/mcp-servers.json`` itself. Either
     way the engine does the connecting, so the caller passes inert configs plus
     metadata and never live sessions.
     ``root_finish_tool`` is the tool the root agent ends the run with.
@@ -290,7 +290,7 @@ async def run_strix_scan(
     is_resume = agents_path.exists()
 
     logger.info(
-        "%s Strix scan %s (image=%s, max_turns=%d, interactive=%s, run_dir=%s)",
+        "%s STREX scan %s (image=%s, max_turns=%d, interactive=%s, run_dir=%s)",
         "Resuming" if is_resume else "Starting",
         scan_id,
         image,
@@ -304,7 +304,7 @@ async def run_strix_scan(
     resolved_model = (model or settings.llm.model or "").strip()
     if not resolved_model:
         raise RuntimeError(
-            "No LLM model configured. Set STRIX_LLM env or pass model= to run_strix_scan().",
+            "No LLM model configured. Set STREX_LLM env or pass model= to run_strix_scan().",
         )
     if resolved_model != (settings.llm.model or "").strip() and not codex.subscription_model(
         resolved_model
@@ -460,7 +460,7 @@ async def run_strix_scan(
         # per-run registry. The connections are source-agnostic: a caller
         # (the SaaS/pro product) can supply them as mcp_connection_requests, and
         # when it does not the command-line path reads them from
-        # ~/.strix/mcp-servers.json here. Either way one shared engine routine
+        # ~/.strex/mcp-servers.json here. Either way one shared engine routine
         # does the connecting and populating. Nothing is registered as an agent
         # tool: every agent reaches these connections on demand through the
         # list_mcps / describe_mcp / call_mcp tools, guided by brief static prompt
@@ -687,7 +687,7 @@ async def run_strix_scan(
     except RateLimitError as exc:
         logger.warning(
             "Scan %s stopped: persistent rate limit from the LLM provider (%s). "
-            "Resume with 'strix --resume %s' once the limit clears.",
+            "Resume with 'strex --resume %s' once the limit clears.",
             scan_id,
             exc,
             scan_id,
@@ -704,7 +704,7 @@ async def run_strix_scan(
                 await coordinator.set_status(root_id, "running")
         raise
     except BaseException:
-        logger.exception("Strix scan %s failed", scan_id)
+        logger.exception("STREX scan %s failed", scan_id)
         if root_id is not None:
             with contextlib.suppress(Exception):
                 await coordinator.set_status(root_id, "failed")
@@ -727,5 +727,5 @@ async def run_strix_scan(
         if cleanup_on_exit:
             logger.info("Tearing down sandbox session for scan %s", scan_id)
             await session_manager.cleanup(scan_id)
-        logger.info("Strix scan %s done", scan_id)
+        logger.info("STREX scan %s done", scan_id)
         teardown_logging()

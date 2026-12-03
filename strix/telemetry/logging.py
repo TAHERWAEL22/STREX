@@ -48,7 +48,7 @@ _DATEFMT = "%Y-%m-%d %H:%M:%S"
 
 
 # Third-party loggers that get noisy at DEBUG. Capped so the file isn't
-# drowned in their internals when STRIX_DEBUG=1.
+# drowned in their internals when STREX_DEBUG=1.
 _NOISY_LIBS: tuple[str, ...] = (
     "httpx",
     "httpcore",
@@ -90,7 +90,7 @@ def _silence_pty_threshold_warning() -> None:
 
 
 def configure_dependency_logging() -> None:
-    """Quiet dependency logging/warnings that obscure Strix scan logs."""
+    """Quiet dependency logging/warnings that obscure STREX scan logs."""
     litellm = sys.modules.get("litellm")
     if litellm is not None:
         with contextlib.suppress(Exception):
@@ -132,7 +132,7 @@ class _CurrentStderrHandler(logging.StreamHandler):  # type: ignore[type-arg]
 def _debug_enabled(debug: bool | None) -> bool:
     if debug is not None:
         return debug
-    return (os.environ.get("STRIX_DEBUG") or "").strip().lower() in {"1", "true", "yes", "on"}
+    return (os.environ.get("STREX_DEBUG") or "").strip().lower() in {"1", "true", "yes", "on"}
 
 
 def _stream_handler(debug: bool) -> logging.Handler:
@@ -166,7 +166,7 @@ def setup_scan_logging(run_dir: Path, *, debug: bool | None = None) -> Callable[
             created if missing and opened append-mode (so re-runs of the
             same scan_id concatenate cleanly).
         debug: When ``True``, stderr handler runs at DEBUG instead of
-            ERROR. ``None`` (default) reads ``STRIX_DEBUG`` env: ``1`` /
+            ERROR. ``None`` (default) reads ``STREX_DEBUG`` env: ``1`` /
             ``true`` / ``yes`` / ``on`` enables debug.
 
     Returns:

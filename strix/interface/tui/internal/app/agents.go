@@ -5,8 +5,8 @@ import (
 	"strings"
 
 	"github.com/charmbracelet/lipgloss"
-	"github.com/usestrix/strix/tui/internal/protocol"
-	"github.com/usestrix/strix/tui/internal/render"
+	"github.com/TAHERWAEL22/STREX/tui/internal/protocol"
+	"github.com/TAHERWAEL22/STREX/tui/internal/render"
 )
 
 type agentTreeEntry struct {

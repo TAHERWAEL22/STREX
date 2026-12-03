@@ -148,7 +148,7 @@ class SupervisedMcpSession:
       the server on itself and then serves calls handed to it over a queue. This is
       the path that contains a background session failure to one task.
     - :meth:`adopt` for an *adopted* session: the caller already holds a connected
-      server (strix-pro's cloud sessions, and the test fakes). There is no
+      server (downstream tools' cloud sessions, and the test fakes). There is no
       supervising task; calls run inline against the given server. Reconnect works
       only when a config was supplied.
 

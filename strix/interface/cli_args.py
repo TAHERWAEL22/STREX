@@ -1,4 +1,4 @@
-"""Command-line argument parsing for the ``strix`` scan entrypoint."""
+"""Command-line argument parsing for the ``strex`` scan entrypoint."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ def get_version() -> str:
     try:
         from importlib.metadata import version
 
-        return version("strix-agent")
+        return version("strex")
     except Exception:
         return "unknown"
 
@@ -58,59 +58,52 @@ def _positive_int(value: str) -> int:
 
 def parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Strix Multi-Agent Cybersecurity Penetration Testing Tool",
+        description="STREX Multi-Agent Cybersecurity Penetration Testing Tool",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
   # Web application penetration test
-  strix --target https://example.com
+  strex --target https://example.com
 
   # GitHub repository analysis
-  strix --target https://github.com/user/repo
-  strix --target git@github.com:user/repo.git
+  strex --target https://github.com/user/repo
+  strex --target git@github.com:user/repo.git
 
   # Local code analysis
-  strix --target ./my-project
+  strex --target ./my-project
 
   # API spec test (OpenAPI/Swagger file or Postman collection export)
-  strix --target ./openapi.yaml --target https://api.example.com
-  strix --target ./collection.postman_collection.json
+  strex --target ./openapi.yaml --target https://api.example.com
+  strex --target ./collection.postman_collection.json
 
   # Postman collection pulled live by id (needs POSTMAN_API_KEY); optional environment
-  strix --target postman://<collection-uuid> --target https://api.example.com
-  strix --target "postman://<collection-uuid>?env=<environment-uuid>"
+  strex --target postman://<collection-uuid> --target https://api.example.com
+  strex --target "postman://<collection-uuid>?env=<environment-uuid>"
 
   # Domain penetration test
-  strix --target example.com
+  strex --target example.com
 
   # IP address penetration test
-  strix --target 192.168.1.42
+  strex --target 192.168.1.42
 
   # Multiple targets (e.g., white-box testing with source and deployed app)
-  strix --target https://github.com/user/repo --target https://example.com
-  strix --target ./my-project --target https://staging.example.com --target https://prod.example.com
+  strex --target https://github.com/user/repo --target https://example.com
+  strex --target ./my-project --target https://staging.example.com --target https://prod.example.com
 
   # Targets from a file, one target per non-empty, non-comment line
-  strix --target-list ./targets.txt
+  strex --target-list ./targets.txt
 
   # Custom instructions (inline)
-  strix --target example.com --instruction "Focus on authentication vulnerabilities"
+  strex --target example.com --instruction "Focus on authentication vulnerabilities"
 
   # Custom instructions (from file)
-  strix --target example.com --instruction-file ./instructions.txt
-  strix --target https://app.com --instruction-file /path/to/detailed_instructions.md
+  strex --target example.com --instruction-file ./instructions.txt
+  strex --target https://app.com --instruction-file /path/to/detailed_instructions.md
 
   # Extra files placed in the sandbox workspace
-  strix --target ./my-project --workspace-file ./wordlist.txt
-  strix --target https://app.com --workspace-file ./openapi.yaml:specs/openapi.yaml
+  strex --target ./my-project --workspace-file ./wordlist.txt
+  strex --target https://app.com --workspace-file ./openapi.yaml:specs/openapi.yaml
 
-Strix Cloud:
-  strix cloud login
-  strix cloud scans start --source . --yes --wait
-  strix cloud                      # list every cloud resource
-
-  Run a pentest in Strix Cloud     https://app.strix.ai
-  Try Strix Enterprise             https://strix.ai/demo
         """,
     )
 
@@ -118,13 +111,13 @@ Strix Cloud:
         "-v",
         "--version",
         action="version",
-        version=f"strix {get_version()}",
+        version=f"strex {get_version()}",
     )
 
     parser.add_argument(
         "--update",
         action="store_true",
-        help="Update strix to the latest version and exit. Self-updates the "
+        help="Update strex to the latest version and exit. Self-updates the "
         "standalone binary install; for pip/pipx/uv installs, prints the "
         "matching upgrade command instead.",
     )
@@ -176,7 +169,7 @@ Strix Cloud:
         help="Place a file from this machine into the sandbox workspace before the scan "
         "starts, for example a wordlist, an API specification, or notes. Repeat the option "
         "for more files. DEST is the path inside /workspace and defaults to the file name "
-        "(for example '--workspace-file ./wordlist.txt:lists/wordlist.txt'). Strix copies "
+        "(for example '--workspace-file ./wordlist.txt:lists/wordlist.txt'). STREX copies "
         "the file into the sandbox, outside every target directory. The agent can edit the "
         "copy. The file on this machine does not change.",
     )
@@ -246,14 +239,14 @@ Strix Cloud:
     parser.add_argument(
         "--config",
         type=str,
-        help="Path to a custom config file (JSON) to use instead of ~/.strix/cli-config.json",
+        help="Path to a custom config file (JSON) to use instead of ~/.strex/cli-config.json",
     )
 
     parser.add_argument(
         "--mcp-config",
         type=str,
         metavar="PATH",
-        help="Path to an MCP servers JSON file to use instead of ~/.strix/mcp-servers.json.",
+        help="Path to an MCP servers JSON file to use instead of ~/.strex/mcp-servers.json.",
     )
 
     parser.add_argument(
@@ -306,7 +299,7 @@ Strix Cloud:
         const="",
         metavar="RUN_NAME",
         help=(
-            "Resume a prior scan by its run name (the dir under ./strix_runs/). "
+            "Resume a prior scan by its run name (the dir under ./strex_runs/). "
             "Picks up the root + every non-terminal subagent's full LLM history "
             "and agent topology. Skips fresh run-name generation. Without a "
             "name, opens a picker of the prior runs."
@@ -332,13 +325,13 @@ Strix Cloud:
             parser.error(f"--mcp-config file not found: {args.mcp_config}")
         # The MCP loader reads this env var as its config-path override, so
         # setting it here makes the flag win over the default location.
-        os.environ["STRIX_MCP_CONFIG"] = str(mcp_config_path)
+        os.environ["STREX_MCP_CONFIG"] = str(mcp_config_path)
 
     # The MCP loader reads these as its per-run include/exclude selection.
     if args.mcp_server:
-        os.environ["STRIX_MCP_ONLY"] = ",".join(args.mcp_server)
+        os.environ["STREX_MCP_ONLY"] = ",".join(args.mcp_server)
     if args.mcp_exclude:
-        os.environ["STRIX_MCP_EXCLUDE"] = ",".join(args.mcp_exclude)
+        os.environ["STREX_MCP_EXCLUDE"] = ",".join(args.mcp_exclude)
 
     if args.update:
         sys.exit(0 if self_update() else 1)

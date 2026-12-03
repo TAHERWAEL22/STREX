@@ -174,7 +174,7 @@ class _NonStreamingModel(Model):
     Some OpenAI-compatible gateways do not support Server-Sent Events, or
     deliver them unreliably (dropping structured tool-call deltas, or stalling
     mid-stream so the whole turn waits out the read timeout). The SDK run loop
-    Strix uses only issues streamed requests, so such a gateway fails every
+    STREX uses only issues streamed requests, so such a gateway fails every
     turn. Opt in with ``LLM_DISABLE_STREAMING=true`` to wrap the resolved model
     so each turn makes one non-streaming ``get_response`` (``stream:false`` on
     the wire) and the completed result is replayed as a single terminal stream
@@ -702,7 +702,7 @@ DEFAULT_MODEL_RETRY = ModelRetrySettings(
 
 
 def configure_sdk_model_defaults(settings: Settings) -> None:
-    """Apply Strix config to SDK-native defaults."""
+    """Apply STREX config to SDK-native defaults."""
     llm = settings.llm
     set_tracing_disabled(True)
     from strix.report.state import record_llm_request
@@ -738,7 +738,7 @@ _RESPONSES_ENDPOINT = "/v1/responses"
 def resolve_api_type(model_name: str, settings: Settings) -> ApiType:
     """The SDK-native OpenAI route for ``model_name``: Responses or chat completions.
 
-    An explicit ``STRIX_API_TYPE`` wins. Otherwise the model decides: Responses
+    An explicit ``STREX_API_TYPE`` wins. Otherwise the model decides: Responses
     when LiteLLM's catalog lists ``/v1/responses`` for it, chat completions for
     everything else.
     """
@@ -781,7 +781,7 @@ def _configure_litellm_compatibility() -> None:
     litellm.drop_params = True
     litellm.modify_params = True
     litellm.turn_off_message_logging = True
-    # Strix uses LiteLLM's success callback to capture provider-reported cost.
+    # STREX uses LiteLLM's success callback to capture provider-reported cost.
     # Disabling streaming logging also disables that callback for streamed calls.
     litellm.disable_streaming_logging = False
     litellm.suppress_debug_info = True
@@ -802,7 +802,7 @@ def _install_openrouter_stream_cost_capture() -> None:
     chunk, but LiteLLM rebuilds streamed responses from token-only fields and
     discards it (its non-streamed path stashes the cost in hidden params; the
     streaming path does not). Every scan streams, so without this the cost is
-    lost and Strix falls back to a cost-map estimate that is missing entirely
+    lost and STREX falls back to a cost-map estimate that is missing entirely
     for new models (e.g. kimi-k3), reporting $0. Subclass the OpenRouter
     streaming handler to record the cost keyed by response id so the cost
     callback can recover the exact charge for the matching rebuilt response.
@@ -885,8 +885,8 @@ def _openrouter_error_type(error: object) -> object:
 
 
 APP_ATTRIBUTION_HEADERS = {
-    "HTTP-Referer": "https://strix.ai",
-    "X-Title": "Strix",
+    "HTTP-Referer": "https://github.com/TAHERWAEL22/STREX",
+    "X-Title": "STREX",
 }
 
 OPENROUTER_ATTRIBUTION_HEADERS = {
@@ -928,7 +928,7 @@ def _configure_extra_headers(llm: LlmSettings) -> None:
     them via ``LLM_EXTRA_HEADERS``; they are applied to both routing paths:
     the LiteLLM route (``litellm.headers``) and the SDK-native OpenAI route
     (a default client carrying ``default_headers``), so they take effect
-    regardless of the ``STRIX_LLM`` prefix.
+    regardless of the ``STREX_LLM`` prefix.
     """
     headers = llm.extra_headers
     if not headers:
@@ -993,10 +993,10 @@ def uses_chat_completions_tool_schema(model_name: str, settings: Settings) -> bo
 
 
 def supports_strict_tool_schemas(model_name: str) -> bool:
-    """Return whether the route accepts strict tool schemas for Strix's toolset.
+    """Return whether the route accepts strict tool schemas for STREX's toolset.
 
     Claude caps a request at 20 strict tools and 16 union-typed parameters
-    across all strict schemas. Strix ships ~30 tools and the strict dialect
+    across all strict schemas. STREX ships ~30 tools and the strict dialect
     turns every optional parameter into a nullable union, so both caps are
     exceeded and the request is rejected outright.
     """

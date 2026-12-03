@@ -237,7 +237,7 @@ export type SubmitFeedbackResult = { ok: true } | { ok: false; error: string };
 
 /**
  * POST /api/feedback. Sends a feedback message plus a work email (no
- * verification) to the local server, which relays it to Strix.
+ * verification) to the local server, which relays it to STREX.
  */
 export async function submitFeedback(
   message: string,

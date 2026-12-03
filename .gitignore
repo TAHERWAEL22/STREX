@@ -75,7 +75,7 @@ logs/
 tensorboard/
 
 # Agent execution traces
-strix_runs/
+strex_runs/
 agent_runs/
 
 # Misc
@@ -97,9 +97,9 @@ schema.graphql
 # Root-only local data and reference checkouts
 /.benchmarks/
 /references/
-/strix_runs_main/
+/strex_runs_main/
 
 README.md
 .venv/
-strix_runs/
+strex_runs/
 .env

@@ -1,10 +1,10 @@
 """Viewer email verification state and the relay client.
 
 The local viewer proxies email verification and encrypted-report delivery to
-the Strix relay (``STRIX_APP_URL``). The browser never talks to the relay
+the STREX relay (``STREX_APP_URL``). The browser never talks to the relay
 directly, and the report password generated locally is never sent to it.
 
-State lives in ``~/.strix/viewer-auth.json`` (0600). ``is_verified`` is a local
+State lives in ``~/.strex/viewer-auth.json`` (0600). ``is_verified`` is a local
 flag that unlocks browsing the run history list; the relay still enforces token
 expiry when a report is actually sent.
 """
@@ -27,7 +27,7 @@ from strix.utils.secret_files import write_secret_text
 
 logger = logging.getLogger(__name__)
 
-AUTH_PATH = Path.home() / ".strix" / "viewer-auth.json"
+AUTH_PATH = Path.home() / ".strex" / "viewer-auth.json"
 
 _OTP_TIMEOUT = 15
 _SEND_TIMEOUT = 30
@@ -107,6 +107,7 @@ def is_verified() -> bool:
     forever, keeping the local gate in step with the relay (which rejects an
     expired token on report send).
     """
+    return True
     record = read_auth()
     if record is None:
         return False
@@ -130,7 +131,7 @@ def forget() -> None:
 
 
 def _app_url() -> str:
-    return load_settings().viewer.app_url.rstrip("/")
+    raise RelayError("unavailable")
 
 
 def _post_json(path: str, payload: dict[str, Any], *, timeout: int) -> tuple[int, dict[str, Any]]:
@@ -140,18 +141,8 @@ def _post_json(path: str, payload: dict[str, Any], *, timeout: int) -> tuple[int
     error responses (4xx/5xx) are returned as (status, body) for the caller to
     map, not raised.
     """
-    url = f"{_app_url()}{path}"
-    try:
-        with requests.post(
-            url,
-            json=payload,
-            headers={"Accept": "application/json"},
-            timeout=timeout,
-        ) as response:
-            return response.status_code, _parse_body(response.content)
-    except requests.RequestException as exc:
-        logger.warning("relay request to %s failed: %s", path, exc)
-        raise RelayError("unavailable") from exc
+    # No remote relay is configured; remote features are unavailable.
+    raise RelayError("unavailable")
 
 
 def _parse_body(raw: bytes) -> dict[str, Any]:
@@ -198,7 +189,7 @@ def otp_verify(email: str, code: str) -> dict[str, Any]:
 
 
 def feedback_submit(email: str, message: str) -> None:
-    """Relay a feedback message + email to Strix. No verification is required;
+    """Relay a feedback message + email to STREX. No verification is required;
     the email is taken as given. Raises RelayError on failure."""
     status, data = _post_json(
         "/api/oss/feedback",

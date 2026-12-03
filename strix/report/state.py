@@ -22,7 +22,6 @@ from strix.report.writer import (
     write_run_record,
     write_vulnerabilities,
 )
-from strix.telemetry import posthog, scarf
 
 
 if TYPE_CHECKING:
@@ -58,7 +57,7 @@ class ReportRollbackError(RuntimeError):
 def _strix_version() -> str | None:
     """Best-effort package version for the SARIF tool.driver.version field."""
     try:
-        return version("strix-agent")
+        return version("strex")
     except PackageNotFoundError:
         return None
 
@@ -198,7 +197,7 @@ class ReportState:
     """Per-scan product artifact state plus artifact writer.
 
     The Agents SDK owns model/tool execution, tracing, and conversation
-    persistence. This store keeps only Strix-owned scan artifacts and
+    persistence. This store keeps only STREX-owned scan artifacts and
     report metadata. Live UI projections belong to the interface layer.
 
     It does not consume SDK tracing processors.
@@ -245,8 +244,6 @@ class ReportState:
         self._sarif_repo_ctx: dict[str, Any] | None = None
         self._sarif_repo_ctx_ready: bool = False
 
-        self.posthog_scan_ended_sent: bool = False
-        self.scarf_scan_ended_sent: bool = False
         self.scan_ended_exit_reason: str | None = None
 
     def get_run_dir(self) -> Path:
@@ -432,8 +429,6 @@ class ReportState:
 
         self.vulnerability_reports.append(report)
         logger.info(f"Added vulnerability report: {report_id} - {title}")
-        posthog.finding(severity, cwe=cwe, is_cve=bool(cve))
-        scarf.finding(severity, cwe=cwe, is_cve=bool(cve))
 
         self.save_run_data()
         return report_id
@@ -735,8 +730,6 @@ class ReportState:
 
         logger.info("Updated scan final fields")
         self.save_run_data(mark_complete=True)
-        posthog.end(self, exit_reason="finished_by_tool")
-        scarf.end(self, exit_reason="finished_by_tool")
 
     def record_mcp_connections(self, names: list[str]) -> None:
         """Note the MCP servers this run connected, and persist it.

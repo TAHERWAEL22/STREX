@@ -1,4 +1,4 @@
-"""Execution loop for addressable SDK-backed Strix agents."""
+"""Execution loop for addressable SDK-backed STREX agents."""
 
 from __future__ import annotations
 

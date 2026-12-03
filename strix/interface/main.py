@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Strix Agent Interface
+STREX Agent Interface
 """
 
 import argparse
@@ -40,7 +40,6 @@ from strix.interface.scan_setup import (
     preflight_model_connection,
     preflight_request,
     prepare_run,
-    telemetry_start,
 )
 from strix.interface.update_check import (
     is_binary_install,
@@ -53,7 +52,7 @@ from strix.interface.utils import (
     build_final_stats_text,
 )
 from strix.llm.warmup import start_import_warmup, wait_for_import_warmup
-from strix.telemetry import posthog, report_error, scarf, set_scan_phase
+from strix.telemetry import report_error, set_scan_phase
 from strix.telemetry.logging import setup_console_logging
 
 
@@ -61,10 +60,8 @@ logger = logging.getLogger(__name__)
 
 _ROOT_SUBCOMMAND_HELP = """
 Additional commands:
-  strix cloud ...          Use the managed Strix platform
-  strix auth ...           Manage model-subscription sign-in
-  strix view [RUN]         View a completed or running scan
-  strix completions SHELL  Generate zsh, bash, or fish tab completion
+  strex auth ...           Manage model-subscription sign-in
+  strex view [RUN]         View a completed or running scan
 """
 
 
@@ -93,7 +90,7 @@ def _subscription_error_hint(exc: BaseException) -> str | None:
     if "not supported when using codex with a chatgpt account" in joined:
         return (
             "This model isn't available on your ChatGPT subscription. "
-            "Set STRIX_LLM to a model your plan includes (e.g. chatgpt/gpt-5.4)."
+            "Set STREX_LLM to a model your plan includes (e.g. chatgpt/gpt-5.4)."
         )
     if (
         "error code: 401" in joined
@@ -103,7 +100,7 @@ def _subscription_error_hint(exc: BaseException) -> str | None:
     ):
         return (
             "Your ChatGPT sign-in has expired or was revoked. Sign in again:\n"
-            "  strix auth login chatgpt"
+            "  strex auth login chatgpt"
         )
     return None
 
@@ -229,7 +226,7 @@ def display_completion_message(args: argparse.Namespace, results_path: Path) -> 
     view_text.append("\n")
     view_text.append("View", style="dim")
     view_text.append("    ")
-    view_text.append(f"strix view {args.run_name}", style="#22c55e")
+    view_text.append(f"strex view {args.run_name}", style="#22c55e")
     panel_parts.extend(["\n", view_text])
 
     if not scan_completed:
@@ -237,7 +234,7 @@ def display_completion_message(args: argparse.Namespace, results_path: Path) -> 
         resume_text.append("\n")
         resume_text.append("Resume", style="dim")
         resume_text.append("  ")
-        resume_text.append(f"strix --resume {args.run_name}", style="#22c55e")
+        resume_text.append(f"strex --resume {args.run_name}", style="#22c55e")
         panel_parts.extend(["\n", resume_text])
 
     panel_content = Text.assemble(*panel_parts)
@@ -255,16 +252,6 @@ def display_completion_message(args: argparse.Namespace, results_path: Path) -> 
     console.print("\n")
     console.print(panel)
     console.print()
-    console.print(
-        "[#60a5fa]strix.ai[/]  [dim]·[/]  "
-        "[#60a5fa]docs.strix.ai[/]  [dim]·[/]  "
-        "[#60a5fa]discord.gg/strix-ai[/]"
-    )
-    if not args.non_interactive:
-        console.print(
-            "[dim]Run a pentest in Strix Cloud[/]  [#60a5fa]app.strix.ai[/]  [dim]·[/]  "
-            "[dim]Enterprise[/]  [#60a5fa]strix.ai/demo[/]"
-        )
     console.print()
     if not args.non_interactive:
         notify_update(console)
@@ -344,11 +331,11 @@ def _print_model_connection_error(exc: BaseException) -> None:
 
 def _print_cli_error(message: str) -> None:
     Console(stderr=True, soft_wrap=True).print(
-        f"strix: error: {message}", markup=False, highlight=False
+        f"strex: error: {message}", markup=False, highlight=False
     )
 
 
-HEADLESS_HINT = "If Strix runs without a terminal (CI, nohup, pipes), pass -n to run headless."
+HEADLESS_HINT = "If STREX runs without a terminal (CI, nohup, pipes), pass -n to run headless."
 
 
 def _fall_back_to_headless(args: argparse.Namespace) -> None:
@@ -415,7 +402,6 @@ def _bootstrap_scan(args: argparse.Namespace) -> None:
         report_error("scan_preparation_failed", e)
         _print_error_panel("SCAN PREPARATION FAILED", str(e))
         sys.exit(1)
-    telemetry_start(args)
 
 
 def _force_utf8_streams() -> None:
@@ -441,7 +427,7 @@ def main() -> None:
             Console().print(_ROOT_SUBCOMMAND_HELP.strip(), markup=False)
             raise SystemExit(exc.code) from None
 
-    # `strix view [<run>]` is a viewer-only subcommand, dispatched before the
+    # `strex view [<run>]` is a viewer-only subcommand, dispatched before the
     # scan argument parser (which requires a target) and before any scan setup.
     if len(sys.argv) > 1 and sys.argv[1] == "view":
         from strix.interface.viewer.cli import run_view
@@ -449,25 +435,12 @@ def main() -> None:
         run_view(sys.argv[2:])
         return
 
-    # `strix auth …` manages model-subscription sign-in and exits; it needs no
+    # `strex auth …` manages model-subscription sign-in and exits; it needs no
     # target, Docker, or scan setup.
     if len(sys.argv) > 1 and sys.argv[1] == "auth":
         from strix.interface.auth_cli import run_auth
 
         sys.exit(run_auth(sys.argv[2:]))
-
-    # Generate native shell completion scripts before scan argument parsing.
-    if len(sys.argv) > 1 and sys.argv[1] in ("completion", "completions"):
-        from strix.interface.completions import run_completions
-
-        sys.exit(run_completions(sys.argv[2:]))
-
-    # `strix cloud …` drives the managed platform (app.strix.ai) and exits;
-    # it needs no target, Docker, or scan setup.
-    if len(sys.argv) > 1 and sys.argv[1] == "cloud":
-        from strix.interface.cloud import run_cloud
-
-        sys.exit(run_cloud(sys.argv[2:]))
 
     start_import_warmup()
 
@@ -530,12 +503,6 @@ def main() -> None:
                 "stopped",
             )
             report_state.cleanup(status=status)
-            # Best-effort beacons on the way out. They reach the network, so a
-            # second Ctrl-C lands here; abandon them rather than trading a clean
-            # exit for a traceback.
-            with contextlib.suppress(KeyboardInterrupt, Exception):
-                posthog.end(report_state, exit_reason=exit_reason)
-                scarf.end(report_state, exit_reason=exit_reason)
 
     if not args.run_name:
         # Setup mode where the user quit before starting a scan: nothing ran.

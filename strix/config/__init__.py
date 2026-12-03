@@ -1,4 +1,4 @@
-"""Strix application settings.
+"""STREX application settings.
 
 Public surface:
 

@@ -1,4 +1,4 @@
-"""`strix view [<run>]` command: serve a run's viewer UI locally."""
+"""`strex view [<run>]` command: serve a run's viewer UI locally."""
 
 from __future__ import annotations
 
@@ -30,8 +30,8 @@ logger = logging.getLogger(__name__)
 
 def run_view(argv: list[str]) -> None:
     parser = argparse.ArgumentParser(
-        prog="strix view",
-        description="Open a local web view of a Strix run (live or finished).",
+        prog="strex view",
+        description="Open a local web view of a STREX run (live or finished).",
     )
     parser.add_argument(
         "run",
@@ -82,10 +82,6 @@ def run_view(argv: list[str]) -> None:
     run_name = run_dir.name
     summary = read_run_summary(run_dir)
     live = not summary.get("finished", False)
-
-    from strix.telemetry import posthog
-
-    posthog.viewer_opened(source="cli", live=live)
 
     state_label = _state_label(summary)
     console.print()

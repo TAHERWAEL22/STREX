@@ -32,7 +32,6 @@ from strix.interface.utils import (
     stage_api_specs,
     write_fetched_collection,
 )
-from strix.telemetry import posthog, scarf
 from strix.utils.api_spec import (
     SpecParseError,
     fetch_postman_collection,
@@ -295,20 +294,6 @@ def attach_workspace_mount(args: argparse.Namespace) -> None:
         }
     )
     args.local_sources = local_sources
-
-
-def telemetry_start(args: argparse.Namespace) -> None:
-    model = load_settings().llm.model
-    kwargs = {
-        "model": model,
-        "auth_mode": codex.auth_mode(model),
-        "scan_mode": args.scan_mode,
-        "is_whitebox": is_whitebox_scan(args.targets_info),
-        "interactive": not args.non_interactive,
-        "has_instructions": bool(args.instruction),
-    }
-    posthog.start(**kwargs)
-    scarf.start(**kwargs)
 
 
 def _persist_run_record(args: argparse.Namespace) -> None:

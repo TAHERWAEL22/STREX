@@ -1,4 +1,4 @@
-"""Build SandboxAgents for root + child Strix runs."""
+"""Build SandboxAgents for root + child STREX runs."""
 
 from __future__ import annotations
 
@@ -569,7 +569,7 @@ def _lifecycle_tool_completed(tool_name: str, output: Any) -> bool:
         completion_key = "agent_completed"
     elif tool_name == "finish_scan":
         completion_key = "scan_completed"
-    elif tool_name == "finish_pr_review":  # registered by strix-pro
+    elif tool_name == "finish_pr_review":  # registered by downstream tools
         completion_key = "review_completed"
     else:
         return False

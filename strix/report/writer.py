@@ -1,4 +1,4 @@
-"""Artifact writers for Strix scan reports."""
+"""Artifact writers for STREX scan reports."""
 
 from __future__ import annotations
 

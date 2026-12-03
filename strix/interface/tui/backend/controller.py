@@ -1,4 +1,4 @@
-"""UI-independent state and command controller for interactive Strix clients."""
+"""UI-independent state and command controller for interactive STREX clients."""
 
 from __future__ import annotations
 
@@ -325,7 +325,7 @@ class TuiController:
             raise TypeError("mount_working_dir must be a boolean")
         model = (load_settings().llm.model or "").strip()
         if not model:
-            raise ValueError("No model configured. Set STRIX_LLM first.")
+            raise ValueError("No model configured. Set STREX_LLM first.")
         if self._on_start is None:
             raise RuntimeError("Scan start is unavailable")
         if not self.targets and not mount_working_dir:
@@ -477,16 +477,6 @@ class TuiController:
             self._viewer_httpd = httpd
             self.viewer_url = authorized_url(url, token)
             self.viewer_status = "running"
-            with contextlib.suppress(Exception):
-                from strix.telemetry import posthog
-
-                live = self.report_state.run_record.get("status") not in {
-                    "completed",
-                    "stopped",
-                    "failed",
-                    "interrupted",
-                }
-                posthog.viewer_opened(source="tui", live=live)
         except Exception:  # noqa: BLE001 - viewer startup failures must not crash the TUI
             self.viewer_status = "failed"
             return {"status": self.viewer_status, "error": "Viewer failed to start"}

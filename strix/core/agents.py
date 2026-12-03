@@ -1,4 +1,4 @@
-"""SDK-native state for Strix's addressable agent graph."""
+"""SDK-native state for STREX's addressable agent graph."""
 
 from __future__ import annotations
 

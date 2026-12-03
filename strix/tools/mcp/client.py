@@ -237,7 +237,7 @@ async def dispatch_mcp_call(
     Shared single dispatch point for the generic ``call_mcp`` tool. Calls
     ``server.call_tool`` with the tool's unprefixed name, then:
 
-    - with a ``result_transform`` (strix-pro's sanitizer), hands the parsed
+    - with a ``result_transform`` (downstream tools' sanitizer), hands the parsed
       :class:`CallToolResult` to it as ``result_transform(label, structured)`` and
       returns whatever the transform returns; or
     - without one, serializes the result the way the agents SDK does (see

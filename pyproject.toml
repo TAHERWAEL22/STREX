@@ -1,12 +1,15 @@
 [project]
-name = "strix-agent"
+name = "strex"
 version = "1.7.0"
-description = "Open-source AI Hackers for your apps"
+description = "STREX: autonomous AI pentesting agents that scan your apps in a Docker sandbox"
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.12"
+maintainers = [
+  { name = "Taher Wael", email = "taherwael236@gmail.com" },
+]
 authors = [
-  { name = "Strix", email = "hi@usestrix.com" },
+  { name = "Taher Wael", email = "taherwael236@gmail.com" },
 ]
 keywords = [
   "cybersecurity",
@@ -55,7 +58,7 @@ dependencies = [
 ]
 
 [project.scripts]
-strix = "strix.interface.main:main"
+strex = "strix.interface.main:main"
 
 [dependency-groups]
 dev = [

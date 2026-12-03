@@ -9,8 +9,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
-	"github.com/usestrix/strix/tui/internal/protocol"
-	"github.com/usestrix/strix/tui/internal/render"
+	"github.com/TAHERWAEL22/STREX/tui/internal/protocol"
+	"github.com/TAHERWAEL22/STREX/tui/internal/render"
 )
 
 func (m *Model) handleEnvelope(envelope protocol.Envelope) tea.Cmd {

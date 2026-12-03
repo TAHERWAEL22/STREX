@@ -103,7 +103,7 @@ def test_child_environment_excludes_credentials(monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setenv("AWS_SESSION_TOKEN", "aws-token")
     monkeypatch.setenv("AWS_WEB_IDENTITY_TOKEN_FILE", "/var/run/secrets/aws-token")
     monkeypatch.setenv("VERTEXAI_CREDENTIALS", '{"private_key":"secret"}')
-    monkeypatch.setenv("STRIX_TUI_TOKEN", "stale-transport-token")
+    monkeypatch.setenv("STREX_TUI_TOKEN", "stale-transport-token")
     monkeypatch.setenv("TERM", "xterm-256color")
 
     env = sidecar.child_environment()
@@ -115,7 +115,7 @@ def test_child_environment_excludes_credentials(monkeypatch: pytest.MonkeyPatch)
     assert "AWS_SESSION_TOKEN" not in env
     assert "AWS_WEB_IDENTITY_TOKEN_FILE" not in env
     assert "VERTEXAI_CREDENTIALS" not in env
-    assert "STRIX_TUI_TOKEN" not in env
+    assert "STREX_TUI_TOKEN" not in env
 
 
 def test_accept_authenticated_connection() -> None:
@@ -160,12 +160,12 @@ async def test_windows_transport_launches_without_inherited_fd() -> None:
 import os
 import socket
 
-host, port = os.environ["STRIX_TUI_ADDR"].rsplit(":", 1)
+host, port = os.environ["STREX_TUI_ADDR"].rsplit(":", 1)
 with socket.create_connection((host, int(port))) as connection:
-    connection.sendall(os.environ["STRIX_TUI_TOKEN"].encode("ascii"))
+    connection.sendall(os.environ["STREX_TUI_TOKEN"].encode("ascii"))
 """
     env = os.environ.copy()
-    env.pop("STRIX_TUI_FD", None)
+    env.pop("STREX_TUI_FD", None)
 
     process, connection = await sidecar._launch_windows_tui_process(
         [sys.executable, "-c", child], env, None
@@ -910,13 +910,13 @@ async def test_setup_preflight_failure_does_not_start_scan(
 @pytest.mark.asyncio
 async def test_agent_state_sync_uses_latest_graph_snapshot_shape() -> None:
     runtime = GoTuiRuntime(args())
-    await runtime.coordinator.register("root", "Strix", parent_id=None)
+    await runtime.coordinator.register("root", "STREX", parent_id=None)
     await runtime.coordinator.register("child", "Recon", parent_id="root")
     await runtime.coordinator.set_status("child", "failed", error="provider rejected request")
 
     await runtime._sync_agent_state()
 
-    assert runtime.live_view.agents["root"]["name"] == "Strix"
+    assert runtime.live_view.agents["root"]["name"] == "STREX"
     child = runtime.live_view.agents["child"]
     assert child["name"] == "Recon"
     assert child["parent_id"] == "root"
@@ -927,7 +927,7 @@ async def test_agent_state_sync_uses_latest_graph_snapshot_shape() -> None:
 @pytest.mark.asyncio
 async def test_tool_output_carries_the_status_it_parked_the_agent_in() -> None:
     runtime = GoTuiRuntime(args())
-    await runtime.coordinator.register("root", "Strix", parent_id=None)
+    await runtime.coordinator.register("root", "STREX", parent_id=None)
     await runtime._sync_agent_state()
     notified: list[str] = []
     runtime.controller._on_change = lambda: notified.append(
@@ -950,7 +950,7 @@ async def test_tool_output_carries_the_status_it_parked_the_agent_in() -> None:
 async def test_agent_state_sync_projects_completed_report() -> None:
     runtime = GoTuiRuntime(args())
     runtime.report_state = cast("Any", SimpleNamespace(run_record={"status": "completed"}))
-    await runtime.coordinator.register("root", "Strix", parent_id=None)
+    await runtime.coordinator.register("root", "STREX", parent_id=None)
     await runtime.coordinator.set_status("root", "completed")
 
     await runtime._sync_agent_state()
@@ -962,7 +962,7 @@ async def test_agent_state_sync_projects_completed_report() -> None:
 async def test_agent_state_sync_does_not_mask_root_failure_with_completed_report() -> None:
     runtime = GoTuiRuntime(args())
     runtime.report_state = cast("Any", SimpleNamespace(run_record={"status": "completed"}))
-    await runtime.coordinator.register("root", "Strix", parent_id=None)
+    await runtime.coordinator.register("root", "STREX", parent_id=None)
     await runtime.coordinator.set_status("root", "failed", error="finalization failed")
 
     await runtime._sync_agent_state()
@@ -974,7 +974,7 @@ async def test_agent_state_sync_does_not_mask_root_failure_with_completed_report
 @pytest.mark.asyncio
 async def test_agent_state_sync_clears_root_failure_after_user_resume() -> None:
     runtime = GoTuiRuntime(args())
-    await runtime.coordinator.register("root", "Strix", parent_id=None)
+    await runtime.coordinator.register("root", "STREX", parent_id=None)
     await runtime.coordinator.set_status("root", "failed", error="provider rejected request")
 
     await runtime._sync_agent_state()
@@ -995,7 +995,7 @@ async def test_agent_state_sync_clears_root_failure_after_user_resume() -> None:
 async def test_agent_state_sync_does_not_reopen_stopped_scan_with_active_root() -> None:
     runtime = GoTuiRuntime(args())
     runtime.controller.scan_state = "stopped"
-    await runtime.coordinator.register("root", "Strix", parent_id=None)
+    await runtime.coordinator.register("root", "STREX", parent_id=None)
 
     await runtime._sync_agent_state()
 
